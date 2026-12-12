@@ -367,8 +367,14 @@ impl<NodeRefT: NodeRefTrait> CompactedChildrenTable<NodeRefT> {
     }
 }
 
-#[cfg(test)]
+#[cfg(any(test, feature = "testonly_code"))]
 impl<NodeRefT: NodeRefTrait> CompactedChildrenTable<NodeRefT> {
+    /// Verifies that empty tables do not retain an allocation.
+    ///
+    /// # Panics
+    ///
+    /// Panics if an empty table has neither a null nor an aligned dangling
+    /// pointer.
     pub fn assert_no_alloc_in_empty_children_table(&self) {
         assert_eq!(
             true,
@@ -909,9 +915,9 @@ impl<NodeRefT: NodeRefTrait> Decodable for ChildrenTable<NodeRefT> {
     }
 }
 
-use super::{
-    super::super::utils::WrappedCreateFrom,
+use crate::{
     merkle::{ChildrenMerkleTable, MaybeMerkleTable},
+    WrappedCreateFrom,
 };
 use malloc_size_of::{MallocSizeOf, MallocSizeOfOps};
 use malloc_size_of_derive::MallocSizeOf as MallocSizeOfDerive;
